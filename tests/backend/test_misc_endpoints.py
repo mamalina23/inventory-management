@@ -70,16 +70,16 @@ class TestDemandEndpoints:
         response = client.get("/api/demand")
         data = response.json()
 
-        # Check for the new items we added
+        # Check for items in the current inventory-aligned catalog
         skus = [item["item_sku"] for item in data]
 
-        # Should have Temperature Sensor Module and Logic Controller Board
-        assert "SNR-420" in skus, "Missing Temperature Sensor Module"
-        assert "CTL-330" in skus, "Missing Logic Controller Board"
+        # Should have Single Layer PCB Assembly and 8-bit Microcontroller
+        assert "PCB-001" in skus, "Missing Single Layer PCB Assembly"
+        assert "MCU-401" in skus, "Missing 8-bit Microcontroller"
 
         # Verify they are marked as stable
         for item in data:
-            if item["item_sku"] in ["SNR-420", "CTL-330"]:
+            if item["item_sku"] in ["PCB-001", "MCU-401"]:
                 assert item["trend"].lower() == "stable", \
                     f"New item {item['item_name']} should have stable trend"
 

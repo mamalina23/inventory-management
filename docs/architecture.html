@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture — Factory Inventory Management System</title>
+<style>
+  :root {
+    --slate-900: #0f172a;
+    --slate-700: #334155;
+    --slate-500: #64748b;
+    --slate-300: #cbd5e1;
+    --slate-200: #e2e8f0;
+    --slate-100: #f1f5f9;
+    --slate-50: #f8fafc;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --yellow: #ca8a04;
+    --yellow-light: #fefce8;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--slate-50);
+    color: var(--slate-900);
+    line-height: 1.5;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+
+  header.page-header {
+    margin-bottom: 40px;
+  }
+
+  header.page-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  header.page-header p {
+    margin: 0;
+    color: var(--slate-500);
+    font-size: 15px;
+  }
+
+  section {
+    margin-bottom: 48px;
+  }
+
+  section h2 {
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--slate-500);
+    margin: 0 0 16px;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  /* Tech stack grid */
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .stack-card {
+    padding: 20px;
+  }
+
+  .stack-card .stack-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot.blue { background: var(--blue); }
+  .dot.green { background: var(--green); }
+  .dot.yellow { background: var(--yellow); }
+
+  .stack-card ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13.5px;
+    color: var(--slate-700);
+  }
+
+  .stack-card li {
+    padding: 7px 0;
+    border-top: 1px solid var(--slate-100);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stack-card li:first-child { border-top: none; padding-top: 0; }
+
+  .stack-card li .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .stack-card li span.name { color: var(--slate-900); font-weight: 500; }
+  .stack-card li span.ver { color: var(--slate-500); font-variant-numeric: tabular-nums; }
+  .stack-card li span.desc { color: var(--slate-500); font-size: 11.5px; line-height: 1.4; }
+
+  /* Architecture diagram */
+  .diagram {
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .diagram-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .box {
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    min-width: 190px;
+    text-align: center;
+    border: 1.5px solid var(--slate-200);
+  }
+
+  .box .box-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .box .box-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--slate-900);
+  }
+
+  .box .box-sub {
+    font-size: 12px;
+    color: var(--slate-500);
+    margin-top: 3px;
+  }
+
+  .box.browser { background: var(--slate-100); border-color: var(--slate-300); }
+  .box.frontend { background: var(--blue-light); border-color: #bfdbfe; }
+  .box.frontend .box-label { color: var(--blue); }
+  .box.backend { background: var(--green-light); border-color: #bbf7d0; }
+  .box.backend .box-label { color: var(--green); }
+  .box.data { background: var(--yellow-light); border-color: #fde68a; }
+  .box.data .box-label { color: var(--yellow); }
+
+  .arrow-v {
+    font-size: 20px;
+    color: var(--slate-300);
+    margin: 4px 0;
+    line-height: 1;
+  }
+
+  .arrow-caption {
+    font-size: 11.5px;
+    color: var(--slate-500);
+    text-align: center;
+    margin-top: -2px;
+    margin-bottom: -2px;
+  }
+
+  /* Data flow steps */
+  .flow-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .flow-step {
+    display: flex;
+    gap: 16px;
+    padding: 16px 20px;
+    border-top: 1px solid var(--slate-100);
+  }
+  .flow-step:first-child { border-top: none; }
+
+  .flow-num {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--slate-900);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .flow-text .flow-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--slate-900);
+  }
+
+  .flow-text .flow-detail {
+    font-size: 13px;
+    color: var(--slate-500);
+    margin-top: 2px;
+  }
+
+  code {
+    background: var(--slate-100);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 12.5px;
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    color: var(--slate-700);
+  }
+
+  /* Pages grid */
+  .pages-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .page-card {
+    padding: 14px 16px;
+  }
+
+  .page-card .page-name {
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+
+  .page-card .page-desc {
+    font-size: 12px;
+    color: var(--slate-500);
+    margin-top: 3px;
+  }
+
+  /* Two column layout */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .file-tree {
+    padding: 18px 20px;
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    font-size: 12.5px;
+    color: var(--slate-700);
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .file-tree .dir { color: var(--blue); font-weight: 600; }
+  .file-tree .comment { color: var(--slate-500); }
+
+  .notes-card {
+    padding: 18px 20px;
+    font-size: 13px;
+    color: var(--slate-700);
+  }
+  .notes-card ul { margin: 0; padding-left: 18px; }
+  .notes-card li { margin-bottom: 8px; }
+
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--slate-500);
+    margin-top: 40px;
+  }
+
+  @media (max-width: 780px) {
+    .stack-grid { grid-template-columns: 1fr; }
+    .pages-grid { grid-template-columns: repeat(2, 1fr); }
+    .cols-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header class="page-header">
+      <h1>Factory Inventory Management System</h1>
+      <p>System architecture, tech stack, and data flow — generated from a codebase investigation.</p>
+    </header>
+
+    <section>
+      <h2>Tech Stack</h2>
+      <div class="stack-grid">
+        <div class="card stack-card">
+          <div class="stack-title"><span class="dot blue"></span>Frontend</div>
+          <ul>
+            <li>
+              <div class="row"><span class="name">Vue</span><span class="ver">^3.4.21</span></div>
+              <span class="desc">JavaScript framework that builds the UI, using the Composition API style.</span>
+            </li>
+            <li>
+              <div class="row"><span class="name">Vue Router</span><span class="ver">^4.3.0</span></div>
+              <span class="desc">Handles client-side navigation between pages without full reloads.</span>
+            </li>
+            <li>
+              <div class="row"><span class="name">Axios</span><span class="ver">^1.6.7</span></div>
+              <span class="desc">HTTP client used in <code>api.js</code> to call the FastAPI backend.</span>
+            </li>
+            <li>
+              <div class="row"><span class="name">Vite</span><span class="ver">^5.2.0</span></div>
+              <span class="desc">Build tool and dev server; serves the app on <code>localhost:3000</code> with fast hot-reload.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="card stack-card">
+          <div class="stack-title"><span class="dot green"></span>Backend</div>
+          <ul>
+            <li>
+              <div class="row"><span class="name">FastAPI</span><span class="ver">>=0.110.0</span></div>
+              <span class="desc">Python web framework defining all <code>/api/*</code> routes in <code>main.py</code>.</span>
+            </li>
+            <li>
+              <div class="row"><span class="name">Pydantic</span><span class="ver">>=2.5.0</span></div>
+              <span class="desc">Validates and shapes data; every response is checked against a model before being returned.</span>
+            </li>
+            <li>
+              <div class="row"><span class="name">Uvicorn</span><span class="ver">>=0.24.0</span></div>
+              <span class="desc">ASGI server that runs the FastAPI app on <code>localhost:8001</code>.</span>
+            </li>
+            <li>
+              <div class="row"><span class="name">Python</span><span class="ver">>=3.11</span></div>
+              <span class="desc">Minimum Python version required to run the backend.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="card stack-card">
+          <div class="stack-title"><span class="dot yellow"></span>Data &amp; Tooling</div>
+          <ul>
+            <li>
+              <div class="row"><span class="name">Storage</span><span class="ver">JSON files</span></div>
+              <span class="desc">No database — all data lives in flat JSON files under <code>server/data/</code>.</span>
+            </li>
+            <li>
+              <div class="row"><span class="name">Persistence</span><span class="ver">in-memory only</span></div>
+              <span class="desc">JSON is read into Python lists at startup; runtime changes are lost on restart.</span>
+            </li>
+            <li>
+              <div class="row"><span class="name">Testing</span><span class="ver">pytest + httpx</span></div>
+              <span class="desc"><code>pytest</code> runs the suite; <code>httpx</code> powers FastAPI's <code>TestClient</code> for simulated requests.</span>
+            </li>
+            <li>
+              <div class="row"><span class="name">i18n</span><span class="ver">en / ja</span></div>
+              <span class="desc">English and Japanese locales via the <code>useI18n</code> composable.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>System Architecture</h2>
+      <div class="card diagram">
+        <div class="diagram-row">
+          <div class="box browser">
+            <div class="box-label">Client</div>
+            <div class="box-title">Browser</div>
+            <div class="box-sub">localhost:3000</div>
+          </div>
+        </div>
+        <div class="arrow-v">&#8595;</div>
+        <div class="diagram-row">
+          <div class="box frontend">
+            <div class="box-label">Frontend</div>
+            <div class="box-title">Vue 3 SPA (Vite)</div>
+            <div class="box-sub">Views &middot; Components &middot; Composables</div>
+          </div>
+        </div>
+        <div class="arrow-caption">Axios &mdash; HTTP/JSON, query-string filters</div>
+        <div class="arrow-v">&#8645;</div>
+        <div class="diagram-row">
+          <div class="box backend">
+            <div class="box-label">Backend</div>
+            <div class="box-title">FastAPI (Uvicorn)</div>
+            <div class="box-sub">localhost:8001 &middot; /api/*</div>
+          </div>
+        </div>
+        <div class="arrow-caption">Pydantic-validated responses</div>
+        <div class="arrow-v">&#8645;</div>
+        <div class="diagram-row">
+          <div class="box data">
+            <div class="box-label">Data</div>
+            <div class="box-title">In-memory Python lists</div>
+            <div class="box-sub">loaded from <code>server/data/*.json</code> at startup</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Data Flow</h2>
+      <div class="card">
+        <div class="flow-list">
+          <div class="flow-step">
+            <div class="flow-num">1</div>
+            <div class="flow-text">
+              <div class="flow-title">User sets a filter</div>
+              <div class="flow-detail">The <code>FilterBar</code> component updates shared state in the <code>useFilters</code> composable (Time Period, Warehouse, Category, Order Status).</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">2</div>
+            <div class="flow-text">
+              <div class="flow-title">View requests data</div>
+              <div class="flow-detail">A view (e.g. <code>Dashboard.vue</code>) calls a method in <code>client/src/api.js</code>, passing the current filters.</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">3</div>
+            <div class="flow-text">
+              <div class="flow-title">HTTP request to the API</div>
+              <div class="flow-detail"><code>api.js</code> builds a query string and sends a GET request via Axios to a FastAPI endpoint under <code>/api/*</code>.</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">4</div>
+            <div class="flow-text">
+              <div class="flow-title">Server-side filtering</div>
+              <div class="flow-detail"><code>main.py</code> filters the in-memory data (loaded once from JSON by <code>mock_data.py</code>) by warehouse, category, status, and month/quarter.</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">5</div>
+            <div class="flow-text">
+              <div class="flow-title">Response validation</div>
+              <div class="flow-detail">Results are shaped and validated against Pydantic models before being returned as JSON.</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">6</div>
+            <div class="flow-text">
+              <div class="flow-title">Reactive render</div>
+              <div class="flow-detail">The view stores the response in a <code>ref</code>; <code>computed</code> properties derive chart/table data, and the template re-renders reactively.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Pages</h2>
+      <div class="pages-grid">
+        <div class="card page-card"><div class="page-name">Dashboard</div><div class="page-desc">KPIs, revenue charts, order summaries</div></div>
+        <div class="card page-card"><div class="page-name">Inventory</div><div class="page-desc">Stock levels across warehouses</div></div>
+        <div class="card page-card"><div class="page-name">Orders</div><div class="page-desc">Order tracking with status filters</div></div>
+        <div class="card page-card"><div class="page-name">Spending</div><div class="page-desc">Spending analytics and breakdowns</div></div>
+        <div class="card page-card"><div class="page-name">Demand</div><div class="page-desc">Demand forecasting with trends</div></div>
+        <div class="card page-card"><div class="page-name">Backlog</div><div class="page-desc">Backlog monitoring</div></div>
+        <div class="card page-card"><div class="page-name">Reports</div><div class="page-desc">Reporting (known bugs — see Bug Bounty)</div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Project Structure &amp; Notes</h2>
+      <div class="cols-2">
+        <div class="card file-tree"><span class="comment"># client/src</span>
+<span class="dir">views/</span>        Dashboard, Inventory, Orders, Spending, Demand, Backlog, Reports
+<span class="dir">components/</span>   FilterBar, LanguageSwitcher, ProfileMenu, TasksModal, *DetailModal
+<span class="dir">composables/</span>  useAuth, useFilters, useI18n
+<span class="dir">locales/</span>      en.js, ja.js
+api.js         centralized Axios client
+main.js        app entry + router
+
+<span class="comment"># server</span>
+main.py        FastAPI app + all /api routes
+mock_data.py   loads JSON files into memory at startup
+generate_data.py   script that produces the mock JSON data
+<span class="dir">data/</span>          inventory, orders, demand, backlog, spending, transactions (JSON)
+
+<span class="comment"># tests</span>
+<span class="dir">backend/</span>       pytest + FastAPI TestClient</div>
+
+        <div class="card notes-card">
+          <ul>
+            <li><strong>No database</strong> — all data is loaded from JSON into memory at server startup; changes don't persist across restarts.</li>
+            <li><strong>No authentication</strong> in the backend; CORS allows all origins. Demo/local-only, not production-hardened.</li>
+            <li><strong>Filtering</strong> happens server-side in <code>main.py</code>, not client-side.</li>
+            <li><strong>i18n</strong> is composable-driven (<code>useI18n</code>) with English and Japanese locale files.</li>
+            <li>Repo (and any fork) is <strong>public</strong> — no credentials should ever be committed.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer>Generated by investigating the codebase in <code>inventory-management/</code> — Claude Code Workshop, Step 5.</footer>
+  </div>
+</body>
+</html>

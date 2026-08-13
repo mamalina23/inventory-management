@@ -152,6 +152,10 @@ def get_item(item_id: str):
 - Use same date format everywhere
 - Validate JSON structure before committing
 
+**Mutable In-Memory State:**
+- `restocking_orders` (backed by `data/restocking_orders.json`, seeded as `[]`) is the first list that gets appended to at runtime, via `POST /api/restocking/orders` - every other dataset is read-only after startup
+- Like all mock data, this resets to the seed file's contents on server restart; there is no real persistence
+
 ### CORS Configuration
 
 **Development:**
